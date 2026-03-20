@@ -1,0 +1,32 @@
+data:
+  data_path: "dataset/augment_real"
+  img_width: 64
+  img_height: 64
+  train_fraction: 0.85
+  val_fraction: 0.1
+  test_fraction: 0.05
+  augment_freq: 5
+
+training:
+  seed: 88
+  batch_size: 512
+  num_workers: 2
+  max_epochs: 2000
+  learning_rate: 0.01
+  weight_decay: 0.0001
+
+freeze:
+  encoder: false
+  decoder: false
+  bridge: false
+  final: false
+
+network:
+  in_channels: 2
+  out_channels: 2
+  hidden_channels: [16, 32, 64, 128, 256]
+  kernel_sizes: [3, 3, 3, 3, 3]
+
+
+loss:
+  alpha: 0.5

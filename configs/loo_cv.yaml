@@ -1,0 +1,36 @@
+data:
+  data_path: "dataset/data_public"
+  val_data_path: "dataset/data_public"
+  img_width: 64
+  img_height: 64
+  augment_freq: 1
+
+training:
+  seed: 42
+  batch_size: 32
+  num_workers: 4
+  max_epochs: 300
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  matmul_precision: "high"
+
+freeze:
+  encoder: false
+  decoder: false
+  bridge: false
+  final: false
+
+network:
+  in_channels: 2
+  out_channels: 2
+  hidden_channels: [16, 32, 64, 128, 256]
+  kernel_sizes: [3, 3, 3, 3, 3]
+
+loss:
+  alpha: 0.5
+
+cv:
+  categories: ["b", "c", "s"]
+  checkpoint_root: "checkpoints/loo_cv"
+  result_csv: "results/loo_cv/fold_results.csv"
+  summary_csv: "results/loo_cv/summary.csv"

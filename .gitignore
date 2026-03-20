@@ -1,0 +1,24 @@
+# Windows
+Thumbs.db
+desktop.ini
+$RECYCLE.BIN/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+.Spotlight-V100/
+.Trashes/
+._*
+
+# Linux
+*~
+.fuse_hidden*
+.nfs*
+
+# Project data
+dataset/*
+results
+checkpoints/*
+!checkpoints/example_ckpt_b1.ckpt
+__pycache__
