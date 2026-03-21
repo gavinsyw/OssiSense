@@ -151,7 +151,7 @@ class LitModel(pl.LightningModule):
 
     def rgb_visualize(self, y_amplitude, y_phase):
         # Convert amplitude and phase to RGB
-        y_rgb = torch.zeros(3, y_amplitude.shape[0], y_amplitude.shape[1])
+        y_rgb = torch.zeros(3, y_amplitude.shape[0], y_amplitude.shape[1], device=y_amplitude.device)
         y_rgb[0, :, :] = y_amplitude
         y_rgb[1, :, :] = y_amplitude
         y_rgb[2, :, :] = y_phase

@@ -9,22 +9,22 @@ from skimage.metrics import structural_similarity as ssim
 
 
 def load_complex_image(real_image_path, imag_image_path):
-    real_image = cv2.imread(real_image_path, cv2.IMREAD_GRAYSCALE)
-    imag_image = cv2.imread(imag_image_path, cv2.IMREAD_GRAYSCALE)
+    real_image = cv2.imread(real_image_path, cv2.IMREAD_GRAYSCALE) / 255.0
+    imag_image = cv2.imread(imag_image_path, cv2.IMREAD_GRAYSCALE) / 255.0
     if real_image is None or imag_image is None:
         return None
     return cv2.merge((real_image, imag_image))
 
 
 def compare_images(predicted_image, gt_image):
-    ssim_value = ssim(predicted_image, gt_image, channel_axis=-1)
+    ssim_value = ssim(predicted_image, gt_image, channel_axis=-1, data_range=1.0)
     psnr_value = cv2.PSNR(predicted_image, gt_image)
-    l1_value = float(cv2.norm(predicted_image.astype(np.float64) - gt_image.astype(np.float64), cv2.NORM_L1))
+    mae_value = float(cv2.norm(predicted_image.astype(np.float64) - gt_image.astype(np.float64), cv2.NORM_L1))
     rmse_value = float(cv2.norm(predicted_image.astype(np.float64) - gt_image.astype(np.float64), cv2.NORM_L2))
     n_pixels = predicted_image.size
     rmse_value = rmse_value / np.sqrt(n_pixels)
-    l1_value = l1_value / n_pixels
-    return ssim_value, psnr_value, l1_value, rmse_value
+    mae_value = mae_value / n_pixels
+    return ssim_value, psnr_value, mae_value, rmse_value
 
 
 def compare_folder(folder_path):
@@ -45,7 +45,7 @@ def compare_folder(folder_path):
         print(f"  Skipping {folder_path.name}: no predicted images")
         return None
 
-    ssim_vals, psnr_vals, l1_vals, rmse_vals = [], [], [], []
+    ssim_vals, psnr_vals, mae_vals, rmse_vals = [], [], [], []
 
     for prefix in pred_files:
         gt_real_path = str(gt_real_dir / f"{prefix}.png")
@@ -65,7 +65,7 @@ def compare_folder(folder_path):
         s, p, l, r = compare_images(pred_img, gt_img)
         ssim_vals.append(s)
         psnr_vals.append(p)
-        l1_vals.append(l)
+        mae_vals.append(l)
         rmse_vals.append(r)
 
     if not ssim_vals:
@@ -78,8 +78,8 @@ def compare_folder(folder_path):
         "ssim_std": np.std(ssim_vals),
         "psnr_mean": np.mean(psnr_vals),
         "psnr_std": np.std(psnr_vals),
-        "l1_mean": np.mean(l1_vals),
-        "l1_std": np.std(l1_vals),
+        "mae_mean": np.mean(mae_vals),
+        "mae_std": np.std(mae_vals),
         "rmse_mean": np.mean(rmse_vals),
         "rmse_std": np.std(rmse_vals),
     }
@@ -90,7 +90,7 @@ def print_row(row):
         f"  {row['folder']:>8} | "
         f"SSIM {row['ssim_mean']:.4f}±{row['ssim_std']:.4f} | "
         f"PSNR {row['psnr_mean']:.2f}±{row['psnr_std']:.2f} | "
-        f"L1 {row['l1_mean']:.4f}±{row['l1_std']:.4f} | "
+        f"MAE {row['mae_mean']:.4f}±{row['mae_std']:.4f} | "
         f"RMSE {row['rmse_mean']:.4f}±{row['rmse_std']:.4f} | "
         f"n={row['n_images']}"
     )
@@ -140,13 +140,13 @@ def main():
 
     all_ssim = [r["ssim_mean"] for r in rows]
     all_psnr = [r["psnr_mean"] for r in rows]
-    all_l1 = [r["l1_mean"] for r in rows]
+    all_mae = [r["mae_mean"] for r in rows]
     all_rmse = [r["rmse_mean"] for r in rows]
     print(
         f"\n  {'Overall':>8} | "
         f"SSIM {np.mean(all_ssim):.4f}±{np.std(all_ssim):.4f} | "
         f"PSNR {np.mean(all_psnr):.2f}±{np.std(all_psnr):.2f} | "
-        f"L1 {np.mean(all_l1):.4f}±{np.std(all_l1):.4f} | "
+        f"MAE {np.mean(all_mae):.4f}±{np.std(all_mae):.4f} | "
         f"RMSE {np.mean(all_rmse):.4f}±{np.std(all_rmse):.4f} | "
         f"n={len(rows)} folders"
     )
